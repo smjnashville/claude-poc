@@ -1,22 +1,472 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>claude-poc</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      max-width: 640px;
-      margin: 4rem auto;
-      padding: 0 1.5rem;
-      line-height: 1.5;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Joyent provides global cloud and GPU infrastructure at the scale of a major public cloud, backed by Samsung.">
+<title>Joyent — Global Cloud & GPU Infrastructure</title>
+<style>
+  :root{
+    --ground:#F6F5F1;
+    --ground-raised:#ECEAE3;
+    --ground-deep:#EAE7DE;
+    --ink:#14171C;
+    --ink-soft:#4B5057;
+    --line:#D8D5CC;
+    --ember:#C9531E;
+    --ember-soft:#F3E0D3;
+    --slate:#3C5F82;
+    --slate-soft:#DDE6EE;
+    --card:#FFFFFF;
+    --radius:3px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#0B0E14; --ground-raised:#12161F; --ground-deep:#0E1119;
+      --ink:#E7E9EE; --ink-soft:#9AA3AF; --line:#262B36;
+      --ember:#E8763F; --ember-soft:#2A1B12;
+      --slate:#7FA3C7; --slate-soft:#131E29;
+      --card:#10141C;
     }
-    h1 { font-size: 1.5rem; }
-  </style>
+  }
+  :root[data-theme="dark"]{
+    --ground:#0B0E14; --ground-raised:#12161F; --ground-deep:#0E1119;
+    --ink:#E7E9EE; --ink-soft:#9AA3AF; --line:#262B36;
+    --ember:#E8763F; --ember-soft:#2A1B12;
+    --slate:#7FA3C7; --slate-soft:#131E29;
+    --card:#10141C;
+  }
+  :root[data-theme="light"]{
+    --ground:#F6F5F1; --ground-raised:#ECEAE3; --ground-deep:#EAE7DE;
+    --ink:#14171C; --ink-soft:#4B5057; --line:#D8D5CC;
+    --ember:#C9531E; --ember-soft:#F3E0D3;
+    --slate:#3C5F82; --slate-soft:#DDE6EE;
+    --card:#FFFFFF;
+  }
+
+  *{ box-sizing:border-box; }
+  @media (prefers-reduced-motion: no-preference){ html{ scroll-behavior:smooth; } }
+  body{
+    background:var(--ground); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    margin:0;
+  }
+  a{ color:inherit; }
+  .serif{ font-family:"Charter","Iowan Old Style","Palatino Linotype",Georgia,serif; font-weight:400; }
+  .mono{ font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+  h1,h2,h3{ font-family:"Charter","Iowan Old Style","Palatino Linotype",Georgia,serif; font-weight:400; text-wrap:balance; margin:0 0 0.7em; }
+  h1{ font-size:2.9rem; line-height:1.1; letter-spacing:-0.01em; }
+  h2{ font-size:1.9rem; }
+  h3{ font-size:1.2rem; }
+  p{ margin:0 0 1rem; max-width:62ch; }
+  .eyebrow{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--ember); margin:0 0 0.9rem; display:block;
+  }
+  .eyebrow.slate{ color:var(--slate); }
+  .eyebrow.muted{ color:var(--ink-soft); }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 1.5rem; }
+  .narrow{ max-width:760px; }
+  section{ padding:5.5rem 0; }
+  section + section{ border-top:1px solid var(--line); }
+  .section-head{ margin-bottom:2.75rem; }
+  .section-head p{ color:var(--ink-soft); font-size:1.05rem; }
+
+  /* header */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--ground) 88%, transparent);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-row{ display:flex; align-items:center; justify-content:space-between; padding:1rem 1.5rem; max-width:1180px; margin:0 auto; gap:1.5rem; }
+  .logo-mark{ width:120px; height:auto; color:var(--ink); flex-shrink:0; }
+  nav.primary{ display:flex; gap:1.6rem; flex-wrap:wrap; }
+  nav.primary a{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:0.74rem; letter-spacing:0.06em; text-transform:uppercase;
+    text-decoration:none; color:var(--ink-soft); white-space:nowrap;
+    border-bottom:1px solid transparent; padding-bottom:2px;
+  }
+  nav.primary a:hover{ color:var(--ink); border-color:var(--ember); }
+  @media (max-width:920px){ nav.primary{ display:none; } }
+
+  /* buttons */
+  .btn{
+    display:inline-flex; align-items:center; gap:0.5rem;
+    font-size:0.9rem; font-weight:600; text-decoration:none;
+    padding:0.7rem 1.25rem; border-radius:var(--radius);
+    border:1px solid transparent; cursor:pointer;
+  }
+  .btn-primary{ background:var(--ember); color:#fff; }
+  .btn-outline{ border-color:var(--ink); color:var(--ink); }
+  .btn-ghost{ color:var(--ink-soft); padding-left:0; padding-right:0; }
+  .btn-ghost:hover{ color:var(--ink); }
+  .btn:focus-visible{ outline:2px solid var(--ember); outline-offset:2px; }
+  .cta-row{ display:flex; gap:1.25rem; flex-wrap:wrap; align-items:center; margin-top:2rem; }
+
+  /* hero */
+  .hero{
+    position:relative; overflow:hidden;
+    padding:6rem 0 5rem;
+    background-image:
+      radial-gradient(circle, color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px);
+    background-size:26px 26px;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:-20% -10% auto auto; width:640px; height:640px;
+    background:radial-gradient(circle, color-mix(in srgb, var(--ember) 22%, transparent), transparent 70%);
+    filter:blur(10px); pointer-events:none;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .hero::before{ animation:drift 18s ease-in-out infinite alternate; }
+  }
+  @keyframes drift{ from{ transform:translate(0,0);} to{ transform:translate(-40px,30px);} }
+  .hero-inner{ position:relative; max-width:760px; }
+  .hero h1{ max-width:16ch; }
+  .hero .lede{ font-size:1.15rem; color:var(--ink-soft); max-width:52ch; }
+
+  /* proof strip */
+  .proof{ background:var(--ground-raised); padding:1.75rem 0; }
+  .proof-row{ display:flex; flex-wrap:wrap; gap:0.75rem 2.5rem; justify-content:space-between; }
+  .proof-item{ font-size:0.86rem; color:var(--ink-soft); }
+  .proof-item b{ color:var(--ink); font-weight:600; }
+
+  /* chips */
+  .chip-row{ display:flex; flex-wrap:wrap; gap:0.9rem; margin-top:1rem; }
+  .chip{
+    display:flex; align-items:center; gap:0.6rem;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:0.55rem 0.9rem 0.55rem 0.55rem; font-size:0.85rem; font-weight:600;
+  }
+  .chip img{ width:28px; height:28px; border-radius:6px; flex-shrink:0; }
+
+  /* timeline */
+  .timeline{ list-style:none; margin:0; padding:0; display:grid; gap:0; border-left:1px solid var(--line); margin-left:0.4rem; }
+  .timeline li{ position:relative; padding:0 0 1.75rem 1.75rem; }
+  .timeline li::before{ content:""; position:absolute; left:-5px; top:0.3em; width:9px; height:9px; border-radius:50%; background:var(--ember); }
+  .timeline li:last-child{ padding-bottom:0; }
+  .timeline .t-label{ font-weight:600; margin-bottom:0.2rem; }
+  .timeline .t-desc{ color:var(--ink-soft); font-size:0.92rem; max-width:56ch; }
+
+  /* team */
+  .team-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; }
+  @media (max-width:920px){ .team-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:640px){ .team-grid{ grid-template-columns:1fr; } }
+  .person{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1.4rem; }
+  .avatar{
+    width:44px; height:44px; border-radius:50%;
+    background:var(--slate-soft); color:var(--slate);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:0.9rem; margin-bottom:0.9rem;
+  }
+  .person h3{ font-size:1.02rem; margin-bottom:0.1rem; }
+  .person .role{ font-size:0.78rem; color:var(--ember); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.7rem; font-weight:600; }
+  .person p{ font-size:0.87rem; color:var(--ink-soft); margin-bottom:0; }
+
+  /* pillars */
+  .pillar-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; }
+  @media (max-width:920px){ .pillar-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:640px){ .pillar-grid{ grid-template-columns:1fr; } }
+  .pillar{ background:var(--card); border:1px solid var(--line); border-top:3px solid var(--ember); border-radius:var(--radius); padding:1.5rem; }
+  .pillar ul{ margin:0.6rem 0 0; padding-left:1.1rem; }
+  .pillar li{ font-size:0.87rem; color:var(--ink-soft); margin-bottom:0.35rem; }
+
+  /* solutions */
+  .solution{ display:grid; grid-template-columns:200px 1fr; gap:2rem; padding:2rem 0; border-top:1px solid var(--line); }
+  .solution:first-of-type{ border-top:none; padding-top:0; }
+  @media (max-width:720px){ .solution{ grid-template-columns:1fr; gap:0.5rem; } }
+  .solution .tag{ font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-soft); }
+  .solution p{ color:var(--ink-soft); }
+  .tile-row{ display:flex; flex-wrap:wrap; gap:0.9rem; margin-top:2.5rem; padding-top:2.5rem; border-top:1px solid var(--line); }
+
+  /* insights */
+  .insight-note{
+    background:var(--slate-soft); border:1px solid var(--line); border-radius:var(--radius);
+    padding:0.9rem 1.2rem; font-size:0.85rem; color:var(--ink-soft); margin-bottom:2rem; max-width:66ch;
+  }
+  .insight-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; }
+  @media (max-width:920px){ .insight-grid{ grid-template-columns:1fr; } }
+  .insight-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1.4rem; display:flex; flex-direction:column; }
+  .sample-tag{
+    align-self:flex-start; font-family:ui-monospace,monospace; font-size:0.65rem; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--ink-soft); border:1px solid var(--line); border-radius:20px;
+    padding:0.15rem 0.6rem; margin-bottom:0.9rem;
+  }
+  .insight-card .cat{ font-size:0.72rem; color:var(--ember); text-transform:uppercase; letter-spacing:0.06em; font-weight:600; margin-bottom:0.4rem; }
+  .insight-card p{ font-size:0.88rem; color:var(--ink-soft); }
+
+  /* partners */
+  .partner-layout{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:3rem; }
+  @media (max-width:860px){ .partner-layout{ grid-template-columns:1fr; } }
+  .cert-row{ display:flex; gap:0.8rem; flex-wrap:wrap; margin:1.5rem 0 2rem; }
+  .cert{ background:var(--ground-raised); border:1px solid var(--line); border-radius:var(--radius); padding:0.5rem 1rem; font-size:0.8rem; font-weight:600; }
+  .engage-card{ background:var(--card); border:1px solid var(--line); border-top:3px solid var(--slate); border-radius:var(--radius); padding:1.75rem; align-self:start; }
+  .engage-card p{ font-size:0.9rem; color:var(--ink-soft); }
+
+  /* careers */
+  .careers-layout{ display:grid; grid-template-columns:1.3fr 0.7fr; gap:3rem; align-items:center; }
+  @media (max-width:860px){ .careers-layout{ grid-template-columns:1fr; } }
+  .careers-card{ background:var(--ember-soft); border-radius:var(--radius); padding:1.75rem; text-align:center; }
+  .careers-card .big{ font-family:ui-monospace,monospace; font-size:2.4rem; font-weight:700; color:var(--ember); font-variant-numeric:tabular-nums; }
+  .careers-card .cap{ font-size:0.8rem; color:var(--ink-soft); }
+
+  /* contact */
+  .contact-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1.1rem; }
+  @media (max-width:920px){ .contact-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .contact-grid{ grid-template-columns:1fr; } }
+  .contact-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1.4rem; }
+  .contact-card h3{ font-size:1rem; }
+  .contact-card p{ font-size:0.85rem; color:var(--ink-soft); }
+  .proto-note{ margin-top:1.5rem; font-size:0.8rem; color:var(--ink-soft); font-style:italic; }
+
+  footer{ background:var(--ground-deep); border-top:1px solid var(--line); padding:3.5rem 0 2rem; }
+  .footer-grid{ display:grid; grid-template-columns:1.4fr repeat(4,1fr); gap:2rem; margin-bottom:2.5rem; }
+  @media (max-width:860px){ .footer-grid{ grid-template-columns:repeat(2,1fr); } }
+  .footer-grid .col-label{ font-family:ui-monospace,monospace; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:0.8rem; }
+  .footer-grid ul{ list-style:none; margin:0; padding:0; display:grid; gap:0.5rem; }
+  .footer-grid a{ text-decoration:none; font-size:0.86rem; color:var(--ink-soft); }
+  .footer-grid a:hover{ color:var(--ember); }
+  .fine{ font-size:0.78rem; color:var(--ink-soft); border-top:1px solid var(--line); padding-top:1.5rem; }
+</style>
 </head>
 <body>
-  <h1>claude-poc</h1>
-  <p>This site is live. Proof-of-concept pages will be pushed here.</p>
+
+<header>
+  <div class="nav-row">
+    <svg class="logo-mark" viewBox="0 0 181.17 39.5" aria-label="Joyent"><path fill="currentColor" d="M176.73,4.15h0A2.24,2.24,0,0,1,179,1.91a2.21,2.21,0,0,1,2.22,2.22h0a2.22,2.22,0,1,1-4.44,0Zm4.19,0h0a2,2,0,1,0-3.93,0h0a2,2,0,0,0,2,2A2,2,0,0,0,180.92,4.14ZM178.12,3h1c.46,0,.83.24.83.69a.68.68,0,0,1-.55.67l.63.87h-.45L179,4.4h-.54v.81h-.36Zm1,1.12c.32,0,.5-.16.5-.41s-.19-.39-.5-.39h-.6v.8ZM34.55,28.43A12.9,12.9,0,0,0,44.3,32.5c3.43,0,6.28-1,8.22-2.93s3-4.7,3-8.45V1.39a1,1,0,0,0-1-1H49.33a1,1,0,0,0-1,1V20.8c0,3.66-1.63,5.24-4.25,5.24A7.12,7.12,0,0,1,39,23.61a1,1,0,0,0-1.4,0l-3.11,3.46A1,1,0,0,0,34.55,28.43ZM58,20.08V20c0-7,5.6-12.61,13.15-12.61S84.22,12.94,84.22,19.9V20c0,7-5.61,12.61-13.15,12.61S58,27,58,20.08Zm19.43,0V20a6.44,6.44,0,0,0-6.37-6.69c-3.93,0-6.28,3-6.28,6.6V20a6.43,6.43,0,0,0,6.37,6.69C75.09,26.68,77.44,23.65,77.44,20.08Zm30.65,0V20c0-6.92,4.92-12.61,12-12.61,8.09,0,11.8,6.28,11.8,13.15,0,.28,0,.58,0,.9a1,1,0,0,1-1,.91h-16a5.62,5.62,0,0,0,5.92,4.74,7.64,7.64,0,0,0,5.26-1.94,1,1,0,0,1,1.25,0l2.57,2.28a1,1,0,0,1,.07,1.39,12.2,12.2,0,0,1-9.24,3.77C113.46,32.6,108.09,27.49,108.09,20.08Zm17.08-2c-.41-3.07-2.22-5.15-5.11-5.15s-4.7,2-5.24,5.15Zm9.58-9.24V31.09a1,1,0,0,0,1,1h4.94a1,1,0,0,0,1-1V18.54c0-3.25,2-5.71,4.67-5.71s3.78,1.31,3.78,4.57V31.09a1,1,0,0,0,1,1H156a1,1,0,0,0,1-1V16.37c0-5.56-3-9-8.23-9-3.48,0-5.51,1.85-7.09,3.89V8.8a1,1,0,0,0-1-1h-4.94A1,1,0,0,0,134.75,8.8Zm35.74,23.66a10.34,10.34,0,0,0,4.89-1.1,1,1,0,0,0,.53-.87V27a1,1,0,0,0-1.27-.91,7.24,7.24,0,0,1-2.12.31c-1.53,0-2.21-.76-2.21-2.35V13.71H175a1,1,0,0,0,1-1V8.8a1,1,0,0,0-1-1h-4.73V2.61a1,1,0,0,0-1-1h-4.93a1,1,0,0,0-1,1V7.83h-2.57a1,1,0,0,0-1,1v3.94a1,1,0,0,0,1,1h2.57V25.18C163.44,30.79,166.29,32.46,170.49,32.46ZM16.3,0A16.31,16.31,0,1,0,32.61,16.3,16.3,16.3,0,0,0,16.3,0ZM26.5,18.6a.72.72,0,0,1-.72.72H19.32v6.46a.72.72,0,0,1-.72.72H14a.72.72,0,0,1-.72-.72V19.32H6.82a.72.72,0,0,1-.72-.72V14a.72.72,0,0,1,.72-.72h6.47V6.82A.72.72,0,0,1,14,6.1H18.6a.72.72,0,0,1,.72.72v6.47h6.46a.72.72,0,0,1,.72.72Zm81-10.77h-5a1,1,0,0,0-.92.67l-5,15.63L91.46,8.49a1,1,0,0,0-.92-.66H85.06a1,1,0,0,0-.9,1.32l8.75,22.42c.41,1-.43,2.15-2,2.15a15.24,15.24,0,0,1-3.14-.38,1,1,0,0,0-1.28.91v3.49a1,1,0,0,0,.54.87,10.84,10.84,0,0,0,5,.89c4.32,0,5.76-2.75,7.5-6.86l8.82-23.5A1,1,0,0,0,107.47,7.83Z"/></svg>
+    <nav class="primary">
+      <a href="#company">Company</a>
+      <a href="#platform">Platform</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#insights">Insights</a>
+      <a href="#partners">Partners &amp; Vendors</a>
+      <a href="#careers">Careers</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="home">
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Global Cloud &amp; GPU Infrastructure</span>
+    <h1>Core infrastructure for products used by billions, worldwide.</h1>
+    <p class="lede">We deliver compute, storage, networking, and security at the scale of a major public cloud — engineered for the demands of consumer electronics and connected services operating globally, 24 hours a day.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#platform">Explore the Platform</a>
+      <a class="btn btn-outline" href="#partners">Partner With Us</a>
+      <a class="btn btn-ghost" href="#careers">View Open Positions →</a>
+    </div>
+    <div class="chip-row" aria-label="Supported use cases">
+      <span class="chip"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3Ny4wNiIgaGVpZ2h0PSI3Ny4wNiIgdmlld0JveD0iMCAwIDc3LjA2IDc3LjA2Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2U5MWUyNTt9LmNscy0ye2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9ImRlc2lnbiI+PHJlY3QgY2xhc3M9ImNscy0xIiB3aWR0aD0iNzcuMDYiIGhlaWdodD0iNzcuMDYiIHJ4PSIxNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcuMDYgMCkgcm90YXRlKDkwKSIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTMzLjExLDcuNjRhNi45Myw2LjkzLDAsMCwwLTEuMzUuMTMsNi43NSw2Ljc1LDAsMCwwLC43LDEzLjM0bC42MiwzLjEzYTEyLDEyLDAsMCwwLTcuNjUsOC4xM0wyMiwzMC42NWE1LjIzLDUuMjMsMCwwLDAtMi44My01LjA2LDUuMDgsNS4wOCwwLDAsMC0yLS41Myw1LjE4LDUuMTgsMCwxLDAsMy4wOCw5LjA1TDI1LDM2LjQ5YTEyLDEyLDAsMCwwLDQuNTIsOC40MmwtMi4xOCw4LjE1YTguMjgsOC4yOCwwLDEsMCwzLjY4LDEuMTZsMi03LjRhMTEuNzYsMTEuNzYsMCwwLDAsMTAuNjItMS40M2w2LjIzLDYuMjNBNi43NSw2Ljc1LDAsMSwwLDYwLjU5LDUwYTYuNjksNi42OSwwLDAsMC00Ljc3LTIsNi43Nyw2Ljc3LDAsMCwwLTMuMTkuODNsLTYuMTgtNi4xOGExMS44NiwxMS44NiwwLDAsMCwxLjM1LTEyLjFMNTUuMzksMjNhNi43Nyw2Ljc3LDAsMSwwLTIuNzMtMi43M2wtNy4wNyw3LjA3YTExLjg4LDExLjg4LDAsMCwwLTguNjYtMy43NmgwbC0uNjUtMy4yNEE2Ljc0LDYuNzQsMCwwLDAsMzMuMTEsNy42NFoiLz48L2c+PC9nPjwvc3ZnPg==" alt="">IoT Connectivity</span>
+      <span class="chip"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDc3LjA2IDc3LjA2Ij48ZGVmcz48c3R5bGU+LmR7ZmlsbDojZjA1NjIyO30uZXtmaWxsOiNmZmY7fTwvc3R5bGU+PC9kZWZzPjxnIGlkPSJhIi8+PGcgaWQ9ImIiPjxnIGlkPSJjIj48Zz48cmVjdCBjbGFzcz0iZCIgd2lkdGg9Ijc3LjA2IiBoZWlnaHQ9Ijc3LjA2IiByeD0iMTUiIHJ5PSIxNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcuMDYpIHJvdGF0ZSg5MCkiLz48cGF0aCBjbGFzcz0iZSIgZD0iTTY4LjMzLDM3LjZsLTEwLjYzLTguMjFjLS43Ni0uNTctMS43OC0uMDYtMS43OCwuODl2NC4zOWgtNi44MXYtMTAuN2MwLTUuMDMtNC4wNy05LjE3LTkuMTctOS4xN2gtMTIuNzNjLTUuMDMsMC05LjE3LDQuMDctOS4xNyw5LjE3djEwLjdIOS40M2MtLjY0LDAtMS4xNSwuNTEtMS4xNSwxLjE1djUuNDFjMCwuNjQsLjUxLDEuMTUsMS4xNSwxLjE1aDguNzJ2MTAuN2MwLDUuMDMsNC4wNyw5LjE3LDkuMTcsOS4xN2gxMi43M2M1LjAzLDAsOS4xNy00LjA3LDkuMTctOS4xN3YtMTAuNzZoNi43NXY0LjM5YzAsLjk1LDEuMDgsMS40NiwxLjc4LC44OWwxMC42My04LjIxYy41MS0uNDUsLjUxLTEuMzQtLjA2LTEuNzhoMFptLTI0LjQ1LDE1LjQxYzAsMi4xNi0xLjcyLDMuODgtMy44OCwzLjg4aC0xMi43M2MtMi4xNiwwLTMuODgtMS43Mi0zLjg4LTMuODh2LTEwLjdoMTUuNDF2LTcuNjRoLTE1LjQxdi0xMC43YzAtMi4xNiwxLjcyLTMuODgsMy44OC0zLjg4aDEyLjczYzIuMTYsMCwzLjg4LDEuNzIsMy44OCwzLjg4djI5LjAzWiIvPjwvZz48L2c+PC9nPjwvc3ZnPg==" alt="">Payment Gateways</span>
+      <span class="chip"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDc3LjA2IDc3LjA2Ij48ZGVmcz48c3R5bGU+LmR7ZmlsbDojZjU4NjIwO30uZXtmaWxsOiNmZmY7fTwvc3R5bGU+PC9kZWZzPjxnIGlkPSJhIi8+PGcgaWQ9ImIiPjxnIGlkPSJjIj48Zz48cmVjdCBjbGFzcz0iZCIgd2lkdGg9Ijc3LjA2IiBoZWlnaHQ9Ijc3LjA2IiByeD0iMTUiIHJ5PSIxNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcuMDYpIHJvdGF0ZSg5MCkiLz48cGF0aCBjbGFzcz0iZSIgZD0iTTYzLjQsNDIuNzFjLjIzLTEuMzYsLjM2LTIuNzYsLjM2LTQuMTlzLS4xMy0yLjgyLS4zNi00LjE5bC00LjQ3LS45OWMtLjUtMS45OS0xLjI5LTMuODYtMi4zMS01LjU4bDIuNDMtMy44MmMtMS42NC0yLjI5LTMuNjUtNC4zLTUuOTQtNS45NGwtMy44MiwyLjQzYy0xLjcyLTEuMDMtMy41OS0xLjgxLTUuNTgtMi4zMmwtLjk5LTQuNDdjLTEuMzctLjIzLTIuNzYtLjM2LTQuMTktLjM2cy0yLjgyLC4xMy00LjE5LC4zNmwtLjk5LDQuNDdjLTEuOTksLjUtMy44NiwxLjI5LTUuNTgsMi4zMmwtMy44Mi0yLjQzYy0yLjI5LDEuNjQtNC4zLDMuNjUtNS45NCw1Ljk0bDIuNDMsMy44MmMtMS4wMywxLjcyLTEuODEsMy41OS0yLjMyLDUuNThsLTQuNDcsLjk5Yy0uMjMsMS4zNi0uMzYsMi43Ni0uMzYsNC4xOXMuMTMsMi44MiwuMzYsNC4xOWw0LjQ3LDFjLjUsMS45OSwxLjI5LDMuODcsMi4zMiw1LjU4bC0yLjQzLDMuODJjMS42NCwyLjI5LDMuNjUsNC4zLDUuOTQsNS45NGwzLjgyLTIuNDNjMS43MiwxLjAyLDMuNTksMS44MSw1LjU4LDIuMzFsLjk5LDQuNDdjMS4zNiwuMjMsMi43NiwuMzYsNC4xOSwuMzZzMi44Mi0uMTMsNC4xOS0uMzZsLjk5LTQuNDdjMS45OS0uNSwzLjg3LTEuMjksNS41OC0yLjMxbDMuODIsMi40M2MyLjI5LTEuNjQsNC4zLTMuNjUsNS45NC01Ljk0bC0yLjQzLTMuODJjMS4wMi0xLjcyLDEuODEtMy41OSwyLjMxLTUuNThsNC40Ny0xWm0tMjQuODcsMTEuNWMtOC42OSwwLTE1LjY4LTYuOTktMTUuNjgtMTUuNjhzNi45OS0xNS42OCwxNS42OC0xNS42OCwxNS42OCw3LDE1LjY4LDE1LjY4YzAsOC43LTcsMTUuNjgtMTUuNjgsMTUuNjhaIi8+PC9nPjwvZz48L2c+PC9zdmc+" alt="">Machine Learning</span>
+      <span class="chip"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3Ny4wNiIgaGVpZ2h0PSI3Ny4wNiIgdmlld0JveD0iMCAwIDc3LjA2IDc3LjA2Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2U5MWQyNTt9LmNscy0ye2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9ImRlc2lnbiI+PHJlY3QgY2xhc3M9ImNscy0xIiB3aWR0aD0iNzcuMDYiIGhlaWdodD0iNzcuMDYiIHJ4PSIxNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcuMDYgMCkgcm90YXRlKDkwKSIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTE2LjI5LDUzLjIzdjUuOTJjMCwyLjIxLDEuMTUsMi42NSwyLjU3LDFsNS42OC02LjgxSDQyLjg3YTcuNjgsNy42OCwwLDAsMCw3LjU4LTcuNjNWNDVIMzUuNzhhOS40OSw5LjQ5LDAsMCwxLTkuNC05LjM4VjI0LjI5SDE2Ljc5YTcuNTQsNy41NCwwLDAsMC03LjYxLDcuNDNWNDUuNjZhNy42Nyw3LjY3LDAsMCwwLDcuMTEsNy41N1oiLz48cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik02Mi40NiwxNS45MkgzNS42OWE1LjM3LDUuMzcsMCwwLDAtMy44MywxLjU2LDUuNDQsNS40NCwwLDAsMC0xLjU5LDMuODFWMzUuOGE1LjQ1LDUuNDUsMCwwLDAsNS40Miw1LjQ1SDUybDcuNSw4LjkyYzEuNDIsMS42OSwyLjU3LDEuMjgsMi41Ni0uOTNsMC04aC40NWE1LjQ0LDUuNDQsMCwwLDAsNS40MS01LjQ1VjIxLjI5YTUuMzgsNS4zOCwwLDAsMC01LjQxLTUuMzdaIi8+PC9nPjwvZz48L3N2Zz4=" alt="">Messaging at Scale</span>
+      <span class="chip"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3Ny4wNiIgaGVpZ2h0PSI3Ny4wNiIgdmlld0JveD0iMCAwIDc3LjA2IDc3LjA2Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2VmNTUyMjt9LmNscy0ye2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9ImRlc2lnbiI+PHJlY3QgY2xhc3M9ImNscy0xIiB3aWR0aD0iNzcuMDYiIGhlaWdodD0iNzcuMDYiIHJ4PSIxNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcuMDYgMCkgcm90YXRlKDkwKSIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTY0LjE1LDE5LjkxVjQ5LjU3YTQuMTMsNC4xMywwLDAsMS0xLjY1LDMuMjksNC4yLDQuMiwwLDAsMS0yLjQ3Ljg4SDQzLjc5djQuMTJoNi4zNmEuNTMuNTMsMCwwLDEsLjUzLjUzdi44OGEuNTMuNTMsMCwwLDEtLjUzLjUzSDI2LjYxYS41Mi41MiwwLDAsMS0uNTItLjUzdi0uODhhLjUyLjUyLDAsMCwxLC41Mi0uNTNIMzNWNTMuNzRIMTdhMy42NCwzLjY0LDAsMCwxLTIuNDgtLjg4LDQuMTIsNC4xMiwwLDAsMS0xLjY0LTMuMjlWMTkuOTFBNC4xMiw0LjEyLDAsMCwxLDE3LDE1LjhINjBBNC4xLDQuMSwwLDAsMSw2NC4xNSwxOS45MVptLTEyLjY1LDMxaDguM2MtMS4xOC03LjE4LTYuMzYtMTEuNDctMTAuMTItMTEuNDdBOC40LDguNCwwLDAsMCw0NS4zMiw0MWExNy4wNSwxNy4wNSwwLDAsMSwzLjQ3LDMuODgsMjYuNzQsMjYuNzQsMCwwLDEsMi43MSw2LjA2Wm0yLjU5LTE2LjNhNS41Myw1LjUzLDAsMCwwLDEuMDYtMy4xNyw1LjQ1LDUuNDUsMCwwLDAtOS4zNi0zLjgzLDkuNDMsOS40MywwLDAsMSwxLjM2LDQuNzEsMTAsMTAsMCwwLDEtLjcxLDMuNTMsNS40Myw1LjQzLDAsMCwwLDcuMTgtLjY1LDIsMiwwLDAsMSwuNDctLjU5Wk0yNy45MSw1MC45Mkg0OC43NEExNS44NywxNS44NywwLDAsMCw0My4xNSw0M2E4LDgsMCwwLDAtMi4yNC0xLjMsNy40Niw3LjQ2LDAsMCwwLTIuNTktLjU5LDUuNzYsNS43NiwwLDAsMC0yLjE3LjQxLDEzLDEzLDAsMCwwLTIuMzYsMS4xOCwxNywxNywwLDAsMC01Ljg4LDguMThabTE2LjMtMTguNzdhNiw2LDAsMCwwLTYtNiw2LjExLDYuMTEsMCwwLDAtNiw2LDYsNiwwLDAsMCwxMiwwWm0tMTQuODMuMThhOSw5LDAsMCwxLDEuNTMtNSw1LjQ2LDUuNDYsMCwwLDAtOS4wNiw0LjE3LDUuMTQsNS4xNCwwLDAsMCwxLjA2LDMuMTgsMi40MSwyLjQxLDAsMCwxLC40Ny42NUE1LjQxLDUuNDEsMCwwLDAsMjcuMzIsMzdhNSw1LDAsMCwwLDIuODItLjgyLDkuODcsOS44NywwLDAsMS0uNzYtMy44OFpNMjcuNjcsNDQuOTJhMTYsMTYsMCwwLDEsMy43Ny00LjEyLDcuODcsNy44NywwLDAsMC00LjEyLTEuNDFjLTMuNzYuMDYtOC44OCw0LjM1LTEwLjA2LDExLjUzaDcuNjVhMjMuNDYsMjMuNDYsMCwwLDEsMi43Ni02WiIvPjwvZz48L2c+PC9zdmc+" alt="">Live Video &amp; Meetings</span>
+      <span class="chip"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3Ny4wNiIgaGVpZ2h0PSI3Ny4wNiIgdmlld0JveD0iMCAwIDc3LjA2IDc3LjA2Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2Y4OTMyYjt9LmNscy0ye2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9ImRlc2lnbiI+PHJlY3QgY2xhc3M9ImNscy0xIiB3aWR0aD0iNzcuMDYiIGhlaWdodD0iNzcuMDYiIHJ4PSIxNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcuMDYgMCkgcm90YXRlKDkwKSIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTU0LjU5LDM1SDUyYS42Ni42NiwwLDAsMS0uNjYtLjY1di02QTEzLDEzLDAsMCwwLDM5LjA1LDE1LjIyLDEyLjg1LDEyLjg1LDAsMCwwLDI1Ljc0LDI4LjA3djYuMzZhLjY2LjY2LDAsMCwxLS42Ni42NkgyMi41MmExLjc3LDEuNzcsMCwwLDAtMS43NywxLjc3VjYwLjA4YTEuNzcsMS43NywwLDAsMCwxLjc3LDEuNzdoMzJhMS43NywxLjc3LDAsMCwwLDEuNzctMS43N1YzNi43OUExLjY4LDEuNjgsMCwwLDAsNTQuNTksMzVabS0yNC44NS03YTguODQsOC44NCwwLDAsMSw5LjMxLTguODUsOS4wNiw5LjA2LDAsMCwxLDguNDYsOS4xMXY2LjFhLjY2LjY2LDAsMCwxLS42Ni42NkgzMC4zM2EuNjYuNjYsMCwwLDEtLjY2LS42NlYyOC4wN1oiLz48L2c+PC9nPjwvc3ZnPg==" alt="">VPN &amp; Network Security</span>
+      <span class="chip"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3Ny4wNiIgaGVpZ2h0PSI3Ny4wNiIgdmlld0JveD0iMCAwIDc3LjA2IDc3LjA2Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2ZkYjE0NDt9LmNscy0ye2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9ImRlc2lnbiI+PHJlY3QgY2xhc3M9ImNscy0xIiB3aWR0aD0iNzcuMDYiIGhlaWdodD0iNzcuMDYiIHJ4PSIxNSIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTM4LjUzLDEzLjU5aDBjNSwwLDksNSw5LDlWMzkuNjVhOSw5LDAsMCwxLTksOWgwYy01LDAtOS01LTktOVYyMi41N2E5LDksMCwwLDEsOS05WiIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTUyLjc2LDI5LjkyYTEuNDYsMS40NiwwLDAsMC0xLjA2LjQ0LDEuNSwxLjUsMCwwLDAtLjQ0LDEuMDZ2Ny45MmExMi43NCwxMi43NCwwLDEsMS0yNS40NywwVjMxLjQyYTEuNDksMS40OSwwLDAsMC0uNzUtMS4zLDEuNDcsMS40NywwLDAsMC0xLjQ5LDAsMS40OSwxLjQ5LDAsMCwwLS43NSwxLjN2Ny45MkExNS43NiwxNS43NiwwLDAsMCwzNyw1NXY1LjQ2SDMxYTEuNTEsMS41MSwwLDAsMC0xLjMuNzUsMS40OSwxLjQ5LDAsMCwwLDAsMS41LDEuNTEsMS41MSwwLDAsMCwxLjMuNzVINDZhMS41LDEuNSwwLDAsMCwwLTNINDBWNTVBMTUuNzYsMTUuNzYsMCwwLDAsNTQuMjYsMzkuMzRWMzEuNDJhMS41LDEuNSwwLDAsMC0xLjUtMS41WiIvPjwvZz48L2c+PC9zdmc+" alt="">Voice AI</span>
+    </div>
+  </div>
+</section>
+
+<div class="proof">
+  <div class="wrap proof-row">
+    <span class="proof-item"><b>18+ years</b> advancing open, hybrid cloud</span>
+    <span class="proof-item"><b>Pioneer</b> of public cloud infrastructure</span>
+    <span class="proof-item"><b>Founding member</b>, Cloud Native Computing Foundation</span>
+    <span class="proof-item"><b>Steward</b> of Node.js</span>
+    <span class="proof-item"><b>Backed</b> by Samsung's global scale</span>
+  </div>
+</div>
+
+<section id="company">
+  <div class="wrap">
+    <div class="section-head narrow">
+      <span class="eyebrow">Company</span>
+      <h2>Institutional memory competitors can't fake</h2>
+      <p>Eighteen years of open, hybrid cloud infrastructure — and the people running it today.</p>
+    </div>
+
+    <h3 style="margin-bottom:1.25rem;">Our story</h3>
+    <ul class="timeline" style="margin-bottom:3.5rem;">
+      <li><div class="t-label">Pioneer of Public Cloud</div><div class="t-desc">Among the earliest infrastructure-as-a-service providers, building core compute and storage before "cloud" was an industry category.</div></li>
+      <li><div class="t-label">Founding Member of CNCF</div><div class="t-desc">Helped establish the Cloud Native Computing Foundation, shaping the standards containers and orchestration are built on today.</div></li>
+      <li><div class="t-label">First Open, Hybrid Cloud</div><div class="t-desc">Built one of the first open-source hybrid cloud platforms, combining public-cloud elasticity with private-cloud control.</div></li>
+      <li><div class="t-label">Steward of Node.js</div><div class="t-desc">Took on stewardship of the Node.js project, investing engineering resources into a runtime now foundational to modern web infrastructure.</div></li>
+      <li><div class="t-label">Backed by Samsung</div><div class="t-desc">Acquired by Samsung, extending Joyent's infrastructure into the scale and resources of a global technology company.</div></li>
+    </ul>
+
+    <h3 style="margin-bottom:1.25rem;">Leadership team</h3>
+    <div class="team-grid">
+      <div class="person"><div class="avatar">SS</div><h3>Seong-Kook Shin</h3><div class="role">President / COO</div><p>Began his career as a Software Development Engineer at Samsung Electronics, later designing key services including Samsung's Cloud Application Platform. Specializes in large-scale service architecture and stability.</p></div>
+      <div class="person"><div class="avatar">SJ</div><h3>Sean Johnson</h3><div class="role">Chief of Staff</div><p>12+ years at Joyent across sales, marketing, product, and customer experience leadership, most recently leading the Commercial Group. Previously spent seven years at Dell in enterprise sales.</p></div>
+      <div class="person"><div class="avatar">KL</div><h3>Kevin Lee</h3><div class="role">Head of Business Management</div><p>Oversees IT/OSS operations, accounting, finance, procurement, and cloud fixed-asset management, aligning Joyent's operations with Samsung's broader enterprise objectives.</p></div>
+      <div class="person"><div class="avatar">WP</div><h3>Wyatt Preul</h3><div class="role">Head of Development</div><p>Co-authored the hapi.js framework at Walmart Labs before joining Joyent in 2016. Has held a range of development and management roles, now heading software development.</p></div>
+      <div class="person"><div class="avatar">LB</div><h3>Lloyd Benson</h3><div class="role">Head of UI and DX Engineering</div><p>Leads UI/Client Engineering and Developer Experience, driving automation, CI/CD, and Kubernetes tooling. Core contributor to hapi.js and co-author of a book on the framework.</p></div>
+      <div class="person"><div class="avatar">CB</div><h3>Casey Bisson</h3><div class="role">Head of Product Management</div><p>15 years building product organizations across consumer and B2B SaaS, including hyperscale public cloud IaaS. Previously led go-to-market for Docker's container development products.</p></div>
+      <div class="person"><div class="avatar">RC</div><h3>Richard Chung</h3><div class="role">Head of Data Centers</div><p>20+ years building and operating data centers and telecommunications infrastructure, ensuring uninterrupted service and high availability for users worldwide.</p></div>
+      <div class="person"><div class="avatar">CY</div><h3>Chris Yang</h3><div class="role">Head of IT Innovations</div><p>28 years of technical and operational management experience across cloud, manufacturing, SaaS, and FinTech, leading support services and back-end systems.</p></div>
+      <div class="person"><div class="avatar">CN</div><h3>Cris Nevins</h3><div class="role">HR Leader</div><p>20+ years in talent strategy and organizational development, applying a people-first approach to culture, leadership support, and business alignment.</p></div>
+    </div>
+
+    <h3 style="margin:3.5rem 0 1rem;">Open source &amp; standards</h3>
+    <p style="color:var(--ink-soft);">Joyent's infrastructure runs on standards it helped write, not just adopt: founding membership in the Cloud Native Computing Foundation, continued stewardship of Node.js, and a lineage of open-source systems work — from SmartOS to Triton DataCenter — that predates most of the current cloud-native ecosystem.</p>
+  </div>
+</section>
+
+<section id="platform">
+  <div class="wrap">
+    <div class="section-head narrow">
+      <span class="eyebrow">Platform</span>
+      <h2>Capability, not customer</h2>
+      <p>Organized around what the infrastructure does. Scale statistics stand in for the case studies we can't publish.</p>
+    </div>
+    <div class="pillar-grid">
+      <div class="pillar"><h3>Compute &amp; GPU / AI</h3><ul>
+        <li>GPU Compute Cloud</li><li>Managed Kubernetes Service</li><li>Windows &amp; Linux Images</li><li>Custom Instance Sizing</li><li>Bare Metal Provisioning</li>
+      </ul></div>
+      <div class="pillar"><h3>Data &amp; Storage</h3><ul>
+        <li>Global Object Storage</li><li>Network Block Storage</li><li>Data Lake Service</li><li>Managed Database Service</li><li>Map Reduce Service</li>
+      </ul></div>
+      <div class="pillar"><h3>Networking &amp; Edge</h3><ul>
+        <li>VPC &amp; DNS Network Services</li><li>Certificate Management</li><li>Hardware VPN &amp; DDoS Services</li><li>HW/SW Network Firewall</li>
+      </ul></div>
+      <div class="pillar"><h3>Security &amp; Compliance</h3><ul>
+        <li>Cloud Audit Logging</li><li>PCI-DSS &amp; ISO 27001</li><li>Secrets Management</li><li>Identity &amp; Access Management</li>
+      </ul></div>
+      <div class="pillar"><h3>Developer Platform</h3><ul>
+        <li>Cloud Management Console</li><li>SDK, CLI &amp; Provider Libraries</li><li>CI/CD Services</li><li>Managed Container Registry</li><li>API Gateway</li>
+      </ul></div>
+      <div class="pillar"><h3>Global Operations</h3><ul>
+        <li>24x7x365 Helpdesk</li><li>Global NOC</li><li>Technical Account Team</li><li>Integrated Procurement</li><li>Usage Reports &amp; Quotas</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="solutions">
+  <div class="wrap">
+    <div class="section-head narrow">
+      <span class="eyebrow">Solutions</span>
+      <h2>Workload patterns, not case studies</h2>
+      <p>Each pattern reads as real, at scale, to a sophisticated evaluator — without a single named customer attached.</p>
+    </div>
+
+    <div class="solution"><div class="tag">Device Updates</div><div><h3>Firmware Over the Air</h3><p>We deliver robust compute, storage, and networking to update device and phone firmware at global scale. Our private cloud serves billions of devices worldwide at low latency, ensuring customers stay current with the latest features and security patches as the mobile-first world continues to grow.</p></div></div>
+
+    <div class="solution"><div class="tag">Connectivity</div><div><h3>VPN</h3><p>Our global data center presence, private networking, and container services allow VPN solutions to deliver global mobile connectivity to users everywhere — optimized for low-bandwidth areas while securing sensitive data on an always-on network and compute platform.</p></div></div>
+
+    <div class="solution"><div class="tag">Data &amp; Analytics</div><div><h3>Data Analysis Platform</h3><p>Data lake solutions combining third-party software with in-house ETL, tagging, and distributed storage integrations keep organizational data secure, reliable, and easy to use in one place — combining structured, semi-structured, and unstructured data across clouds and regions for marketing, product, and machine learning use cases.</p></div></div>
+
+    <div class="solution"><div class="tag">Real-Time Communication</div><div><h3>Live Video Solutions</h3><p>Global private cloud capabilities give developers and operators the tools to deliver live communications cost-effectively across teams worldwide — a highly available, global architecture built for reliable, low-latency real-time viewing.</p></div></div>
+
+    <div class="solution"><div class="tag">IoT</div><div><h3>IoT Smart Connectivity</h3><p>IoT devices and platforms rely on our cloud to deliver updates, compute, security, and managed services at scale. Autoscaling, load balancing, and CI/CD services help growing device fleets meet demanding latency and SLA requirements as connected products keep multiplying.</p></div></div>
+
+    <div class="tile-row" aria-label="Additional supported workloads">
+      <span class="chip">Payment Gateways</span>
+      <span class="chip">Machine Learning</span>
+      <span class="chip">Messaging at Scale</span>
+      <span class="chip">Voice AI</span>
+      <span class="chip">Image &amp; Video Storage</span>
+    </div>
+  </div>
+</section>
+
+<section id="insights">
+  <div class="wrap">
+    <div class="section-head narrow">
+      <span class="eyebrow">Engineering Insights</span>
+      <h2>The reputation asset the old site was missing</h2>
+      <p>Dated, technical writing — the cheapest, most durable proof of active innovation for both partners and candidates.</p>
+    </div>
+    <div class="insight-note">These three posts are illustrative placeholders for this prototype, shaped by Joyent's real open-source history. Populate this section with real, dated engineering writing before launch.</div>
+    <div class="insight-grid">
+      <div class="insight-card"><span class="sample-tag">Sample post</span><div class="cat">Open Source</div><h3>What a decade of Node.js stewardship taught us about runtime stability</h3><p>An engineering retrospective on maintaining a foundational open-source runtime at scale, and what it means for how we build internal platforms today.</p></div>
+      <div class="insight-card"><span class="sample-tag">Sample post</span><div class="cat">Architecture</div><h3>Designing a global NOC for 24x7x365 operations</h3><p>A look at the operational patterns behind round-the-clock network monitoring across a globally distributed data center footprint.</p></div>
+      <div class="insight-card"><span class="sample-tag">Sample post</span><div class="cat">Infrastructure</div><h3>GPU scheduling at fleet scale: lessons from our compute cloud</h3><p>How we approach bare-metal provisioning and GPU allocation for latency-sensitive, high-throughput workloads.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="partners">
+  <div class="wrap">
+    <div class="section-head narrow">
+      <span class="eyebrow slate">Partners &amp; Vendors</span>
+      <h2>A front door for procurement</h2>
+      <p>Currently, a high-value vendor lead and a job seeker land on the same generic form. This section speaks procurement's language directly.</p>
+    </div>
+    <div class="partner-layout">
+      <div>
+        <h3>Partnership philosophy</h3>
+        <p style="color:var(--ink-soft);">We evaluate vendors and partners the way we build infrastructure: for long-term reliability over short-term cost, and for engineering rigor over marketing claims. Every partnership is expected to hold up under global, 24x7 operational demands — the same bar we hold ourselves to.</p>
+        <h3 style="margin-top:2rem;">Standards &amp; certifications</h3>
+        <p style="color:var(--ink-soft); margin-bottom:0;">Our security and compliance posture is built to recognized industry standards, so partners can evaluate us against criteria they already trust.</p>
+        <div class="cert-row">
+          <span class="cert">ISO 27001</span>
+          <span class="cert">PCI-DSS</span>
+          <span class="cert">CNCF Founding Member</span>
+        </div>
+      </div>
+      <div class="engage-card">
+        <h3>Vendor engagement</h3>
+        <p>Looking to be evaluated as a supplier or technology partner? Reach the team directly rather than routing through a general inquiry.</p>
+        <a class="btn btn-primary" href="#contact">Start a conversation</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="careers">
+  <div class="wrap">
+    <div class="careers-layout">
+      <div>
+        <span class="eyebrow slate">Careers</span>
+        <h2>An incredible place to build a career</h2>
+        <p style="color:var(--ink-soft);">Looking for an innovative place to build massive-scale cloud technologies used by consumer electronics and businesses around the globe? We've been advancing open-source technology for over 18 years — championing everything from microservices and containers to multi-cloud architectures. Competitive, inclusive, and flexible.</p>
+        <div class="cta-row"><a class="btn btn-primary" href="#contact">Current Positions</a><a class="btn btn-ghost" href="#insights">See the engineering behind it →</a></div>
+      </div>
+      <div class="careers-card">
+        <div class="big">18+</div>
+        <div class="cap mono">years advancing open-source cloud technology</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="section-head narrow">
+      <span class="eyebrow">Contact</span>
+      <h2>Routed by intent</h2>
+      <p>Four inquiry paths instead of one shared inbox where vendor leads currently go to die.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-card"><h3>General</h3><p>Questions about Joyent, our platform, or our history.</p></div>
+      <div class="contact-card"><h3>Partner &amp; Vendor</h3><p>Supplier evaluation, procurement, and partnership inquiries.</p></div>
+      <div class="contact-card"><h3>Press</h3><p>Media and newsroom requests.</p></div>
+      <div class="contact-card"><h3>Careers</h3><p>Open roles and recruiting questions.</p></div>
+    </div>
+    <p class="proto-note">Prototype note: these route to a placeholder in this build. At launch, each connects to a real form or monitored address.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <svg class="logo-mark" viewBox="0 0 181.17 39.5" aria-label="Joyent" style="width:110px;"><path fill="currentColor" d="M176.73,4.15h0A2.24,2.24,0,0,1,179,1.91a2.21,2.21,0,0,1,2.22,2.22h0a2.22,2.22,0,1,1-4.44,0Zm4.19,0h0a2,2,0,1,0-3.93,0h0a2,2,0,0,0,2,2A2,2,0,0,0,180.92,4.14ZM178.12,3h1c.46,0,.83.24.83.69a.68.68,0,0,1-.55.67l.63.87h-.45L179,4.4h-.54v.81h-.36Zm1,1.12c.32,0,.5-.16.5-.41s-.19-.39-.5-.39h-.6v.8ZM34.55,28.43A12.9,12.9,0,0,0,44.3,32.5c3.43,0,6.28-1,8.22-2.93s3-4.7,3-8.45V1.39a1,1,0,0,0-1-1H49.33a1,1,0,0,0-1,1V20.8c0,3.66-1.63,5.24-4.25,5.24A7.12,7.12,0,0,1,39,23.61a1,1,0,0,0-1.4,0l-3.11,3.46A1,1,0,0,0,34.55,28.43ZM58,20.08V20c0-7,5.6-12.61,13.15-12.61S84.22,12.94,84.22,19.9V20c0,7-5.61,12.61-13.15,12.61S58,27,58,20.08Zm19.43,0V20a6.44,6.44,0,0,0-6.37-6.69c-3.93,0-6.28,3-6.28,6.6V20a6.43,6.43,0,0,0,6.37,6.69C75.09,26.68,77.44,23.65,77.44,20.08Zm30.65,0V20c0-6.92,4.92-12.61,12-12.61,8.09,0,11.8,6.28,11.8,13.15,0,.28,0,.58,0,.9a1,1,0,0,1-1,.91h-16a5.62,5.62,0,0,0,5.92,4.74,7.64,7.64,0,0,0,5.26-1.94,1,1,0,0,1,1.25,0l2.57,2.28a1,1,0,0,1,.07,1.39,12.2,12.2,0,0,1-9.24,3.77C113.46,32.6,108.09,27.49,108.09,20.08Zm17.08-2c-.41-3.07-2.22-5.15-5.11-5.15s-4.7,2-5.24,5.15Zm9.58-9.24V31.09a1,1,0,0,0,1,1h4.94a1,1,0,0,0,1-1V18.54c0-3.25,2-5.71,4.67-5.71s3.78,1.31,3.78,4.57V31.09a1,1,0,0,0,1,1H156a1,1,0,0,0,1-1V16.37c0-5.56-3-9-8.23-9-3.48,0-5.51,1.85-7.09,3.89V8.8a1,1,0,0,0-1-1h-4.94A1,1,0,0,0,134.75,8.8Zm35.74,23.66a10.34,10.34,0,0,0,4.89-1.1,1,1,0,0,0,.53-.87V27a1,1,0,0,0-1.27-.91,7.24,7.24,0,0,1-2.12.31c-1.53,0-2.21-.76-2.21-2.35V13.71H175a1,1,0,0,0,1-1V8.8a1,1,0,0,0-1-1h-4.73V2.61a1,1,0,0,0-1-1h-4.93a1,1,0,0,0-1,1V7.83h-2.57a1,1,0,0,0-1,1v3.94a1,1,0,0,0,1,1h2.57V25.18C163.44,30.79,166.29,32.46,170.49,32.46ZM16.3,0A16.31,16.31,0,1,0,32.61,16.3,16.3,16.3,0,0,0,16.3,0ZM26.5,18.6a.72.72,0,0,1-.72.72H19.32v6.46a.72.72,0,0,1-.72.72H14a.72.72,0,0,1-.72-.72V19.32H6.82a.72.72,0,0,1-.72-.72V14a.72.72,0,0,1,.72-.72h6.47V6.82A.72.72,0,0,1,14,6.1H18.6a.72.72,0,0,1,.72.72v6.47h6.46a.72.72,0,0,1,.72.72Zm81-10.77h-5a1,1,0,0,0-.92.67l-5,15.63L91.46,8.49a1,1,0,0,0-.92-.66H85.06a1,1,0,0,0-.9,1.32l8.75,22.42c.41,1-.43,2.15-2,2.15a15.24,15.24,0,0,1-3.14-.38,1,1,0,0,0-1.28.91v3.49a1,1,0,0,0,.54.87,10.84,10.84,0,0,0,5,.89c4.32,0,5.76-2.75,7.5-6.86l8.82-23.5A1,1,0,0,0,107.47,7.83Z"/></svg>
+        <p style="font-size:0.85rem;color:var(--ink-soft);margin-top:1rem;max-width:32ch;">Global cloud and GPU infrastructure, engineered for 18+ years.</p>
+      </div>
+      <div><div class="col-label">Company</div><ul><li><a href="#company">Our Story</a></li><li><a href="#company">Leadership</a></li><li><a href="#company">Open Source</a></li></ul></div>
+      <div><div class="col-label">Platform</div><ul><li><a href="#platform">Compute &amp; GPU/AI</a></li><li><a href="#platform">Security &amp; Compliance</a></li><li><a href="#solutions">Solutions</a></li></ul></div>
+      <div><div class="col-label">Work With Us</div><ul><li><a href="#partners">Partners &amp; Vendors</a></li><li><a href="#insights">Engineering Insights</a></li></ul></div>
+      <div><div class="col-label">Join Us</div><ul><li><a href="#careers">Careers</a></li><li><a href="#contact">Contact</a></li></ul></div>
+    </div>
+    <div class="fine mono">© Joyent — a Samsung company. Redesign prototype, not the live site.</div>
+  </div>
+</footer>
+
 </body>
 </html>
